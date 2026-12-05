@@ -73,7 +73,12 @@ const genExpressApp = (
 
   // Add body parsing
   app.use(express.json({ limit: opts.express?.maxRequestBodySize }));
-  app.use(express.urlencoded({ extended: true, limit: opts.express?.maxRequestBodySize }));
+  app.use(express.urlencoded({
+    extended: true,
+    limit: opts.express?.maxRequestBodySize,
+    // Prevent 413 from the default parameter-count cap (1000) on form payloads.
+    parameterLimit: 50000,
+  }));
 
   // Create cookie settings
   const cookie: { [k: string]: any } = {
@@ -86,11 +91,17 @@ const genExpressApp = (
     cookie.secure = true;
   }
 
+  // Only resave unchanged sessions if the store can't refresh them itself.
+  // Resaving writes back the copy of the session loaded at the start of the
+  // request, so a request that overlaps another one undoes that request's
+  // changes to the session
+  const storeCanRefreshSessions = (typeof sessionStore.touch === 'function');
+
   // Add express session
   app.use(session({
     cookie,
     store: sessionStore,
-    resave: true,
+    resave: !storeCanRefreshSessions,
     name: cookieName,
     saveUninitialized: false,
     secret: sessionSecret,
