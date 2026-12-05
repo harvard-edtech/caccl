@@ -67,11 +67,16 @@ var genExpressApp = function (opts) {
         cookie.sameSite = 'none';
         cookie.secure = true;
     }
+    // Only resave unchanged sessions if the store can't refresh them itself.
+    // Resaving writes back the copy of the session loaded at the start of the
+    // request, so a request that overlaps another one undoes that request's
+    // changes to the session
+    var storeCanRefreshSessions = (typeof sessionStore.touch === 'function');
     // Add express session
     app.use((0, express_session_1.default)({
         cookie: cookie,
         store: sessionStore,
-        resave: true,
+        resave: !storeCanRefreshSessions,
         name: cookieName,
         saveUninitialized: false,
         secret: sessionSecret,
