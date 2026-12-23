@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.7.0
+
+Sessions now survive server restarts and redeploys. If the environment has MongoDB connection info (the same `DB_*`/`MONGO_*` variables dce-mango reads), CACCL's express app stores sessions in MongoDB by default, in a `sessions` collection in `DB_NAME`, the database named in the url, or `caccl-sessions`. Expired sessions are removed with a TTL index. A custom `express.sessionStore` still takes precedence. Set `CACCL_SESSION_STORE=memory` to keep the old in-memory behavior. The new `express.sessionDbName` option picks the database.
+
+Outside of development, CACCL now warns at startup when `SESSION_SECRET` or `COOKIE_NAME` is not set, or when sessions are stored in memory, since any of these logs all users out on every restart.
+
 ## 2.1.8
 
 Fixes for scoped OAuth handshakes.

@@ -186,7 +186,12 @@ declare const redirectToSelfLaunch: (opts: {
  *   spaces
  * @param [opts.express.sessionMins=env.SESSION_MINS || 360] number of minutes
  *   the session should last for
- * @param [opts.express.sessionStore=memory store] express-session store
+ * @param [opts.express.sessionStore=MongoDB store if the environment has
+ *   MongoDB connection info, otherwise memory store] express-session store.
+ *   Set env.CACCL_SESSION_STORE to 'memory' to force the memory store
+ * @param [opts.express.sessionDbName=env.DB_NAME || db in env url ||
+ *   caccl-sessions] name of the MongoDB database to store sessions in when
+ *   using the default MongoDB store
  * @param [opts.express.preprocessor] function to call after express app
  *   created but before any CACCL routes are added
  * @param [opts.express.postprocessor] function to call after CACCL routes are
@@ -215,6 +220,7 @@ declare const initCACCL: (opts?: {
         cookieName?: undefined;
         sessionMins?: undefined;
         sessionStore?: undefined;
+        sessionDbName?: undefined;
         preprocessor?: undefined;
         postprocessor?: undefined;
         maxRequestBodySize?: string;
@@ -225,6 +231,7 @@ declare const initCACCL: (opts?: {
         cookieName?: string;
         sessionMins?: number;
         sessionStore?: SessionStoreType;
+        sessionDbName?: string;
         preprocessor?: (app: express.Application) => void;
         postprocessor?: (app: express.Application) => void;
         maxRequestBodySize?: string;
