@@ -710,6 +710,9 @@ Either include an `express` configuration object when initializing CACCL or use 
 | Session secret | sessionSecret | SESSION_SECRET | random |
 | Cookie name | cookieName | COOKIE_NAME | random |
 | Session duration (min) | sessionMins | SESSION_MINS | 360 |
+| Session database name (MongoDB store) | sessionDbName | DB_NAME | database in the url, or `caccl-sessions` |
+
+In production, always set `SESSION_SECRET` and `COOKIE_NAME` to fixed values. If they're random, every restart or redeploy creates a new secret and cookie name, which logs all users out.
 
 Example:
 
@@ -722,7 +725,9 @@ initCACCL({
 });
 ```
 
-You can also include a custom [express-session](https://www.npmjs.com/package/express-session) store as `express.sessionStore`. By default, we use a non-leaking memory store.
+You can also include a custom [express-session](https://www.npmjs.com/package/express-session) store as `express.sessionStore`.
+
+By default, if the environment has MongoDB connection info, sessions are stored in MongoDB (in a `sessions` collection), so they survive restarts and redeploys and are shared by all server instances. CACCL reads the same environment variables as [dce-mango](https://github.com/harvard-edtech/dce-mango): `DB_URL`/`MONGO_URL`, or all of `DB_USER`/`MONGO_USER`, `DB_PASS`/`MONGO_PASS`, and `DB_HOST`/`MONGO_HOST` (plus optional `DB_OPTIONS`/`MONGO_OPTIONS`). Expired sessions are removed automatically with a TTL index. Otherwise, or if `CACCL_SESSION_STORE` is set to `memory`, we use a non-leaking memory store, which loses all sessions whenever the server restarts.
 
 Finally, if there are any operations you'd like to perform on the express app after it is set up but before CACCL adds any routes to it, include an `express.preprocessor` function.
 
